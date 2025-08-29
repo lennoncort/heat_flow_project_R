@@ -1,0 +1,4 @@
+"0","g[,1] <- 14.66* exp(-beta * dt)"
+"0","g[,Nx] <- 1.847 * exp(-beta * dt)"
+"0","n <- seq(0, L, length.out = Nx)"
+"0","g[1,] <- sin((pi * n) / L) * exp(-beta * dt)"

@@ -1,0 +1,5 @@
+"0","ggplot(w_long, aes(x = Sensor, y = Time * dt, fill = Temperature)) +"
+"0","  geom_raster() +"
+"0","  scale_fill_gradient(low = ""skyblue"", high = ""red"") +"
+"0","  labs(x = ""Sensor"", y = ""Time (s)"", title = """") +"
+"0","  theme_minimal()"

@@ -1,0 +1,73 @@
+---
+title: "Definitive Model"
+format: html
+editor: visual
+---
+
+```{r}
+data <- read.table("C:/Users/lenno/Desktop/Physics 24-25/Fall/PHYS 415. Advanced Laboratory/Heat_flow_proyect/data/arduino_data2.txt", header=FALSE, sep=" ")
+data <- data[,rev(seq_len(ncol(data)))]
+```
+
+# Newton Cooling Law
+
+```{r}
+# Parámetros
+T <- 2 * nrow(data)           # Tiempo total
+Nx <- ncol(data)        # Número de puntos espaciales
+Nt <- nrow(data)              # Número de puntos temporales
+L <- 0.86 * Nx / ncol(data)  # Longitud
+
+dx <- L / (Nx - 1)            # Espaciado en el eje x
+dt <- T / (Nt - 1)            # Espaciado en el eje t
+
+# Convertir los datos en una matriz
+w <- as.matrix(data)
+
+# Temperatura ambiente (puede ser un valor constante o calculado)
+T_a <- 24  # Puedes ajustar esto según tu contexto
+# Temperatura inicial del objeto (puede ser la primera fila de los datos)
+T_0 <- w[1,]  # Temperatura inicial en cada punto
+# Función para el modelo de la ley de enfriamiento de Newton
+cooling_model <- function(t, h, T_0, T_a) {
+  T_0 + (T_0 - T_a) * exp(-h * t)
+}
+
+# Ajustar el modelo a cada columna de los datos
+h_estimates <- numeric(Nx)  # Para almacenar los valores de h estimados
+
+for (i in 1:Nx) {
+  # Tomar las temperaturas de la columna i y ajustar el modelo
+  temperature <- w[, i]
+  
+  # Ajuste del modelo de enfriamiento de Newton
+  fit <- nls(temperature ~ cooling_model(1:Nt, h, T_0[i], T_a), start = list(h = 0.1))
+  
+  # Guardar el valor estimado de h para la columna i
+  h_estimates[i] <- coef(fit)["h"]
+}
+
+# Crear un data.frame con los resultados
+h_df <- data.frame(
+  h_estimates = h_estimates,  # Solo las columnas 5 a 18
+  c = 5:18                     # Números de columna del 5 al 18
+)
+
+# Mostrar el dataframe resultante
+print(h_df)
+```
+
+```{r}
+lin_h <- lm(h_estimates ~ c, data = h_df)
+plot(h_df$c, h_df$h_estimates, 
+     type = "b", # Tipo de gráfico con puntos y líneas
+     col = "blue", 
+     xlab = "Column Number", 
+     ylab = "Estimated h", 
+     main = "Estimated h vs Column Number", 
+     pch = 19,  # Estilo de los puntos
+     lwd = 2)    # Grosor de la línea
+abline(lin_h, col = "red", lwd = 1)
+
+summary(lin_h)
+```

@@ -1,0 +1,7 @@
+"0",""
+"0","#points(1:length(mean_temp_g), mean_temp_g, "
+"0"," #      pch = 20,  "
+"0","  #     col = ""green"")"
+"0","#lines(1:length(mean_temp_g), mean_temp_g, col = ""green"")"
+"0",""
+"0","legend(""topright"", legend = c(""Model u"", ""Data"", ""Model v""), col = c(""blue"", ""red"", ""orange""), pch = 19)"

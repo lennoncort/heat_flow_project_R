@@ -1,0 +1,8 @@
+"0","mean_temp_v <- colMeans(v[,5:18])"
+"0",""
+"0","plot(1:length(mean_temp_v), mean_temp_v, "
+"0","     xlab = ""Sensor"", "
+"0","     ylab = ""Temperature Mean"", "
+"0","     main = ""Model v Curve"", "
+"0","     pch = 19,  # Tipo de punto"
+"0","     col = ""blue"")"

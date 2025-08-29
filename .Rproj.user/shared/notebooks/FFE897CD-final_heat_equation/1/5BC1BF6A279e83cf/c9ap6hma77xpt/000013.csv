@@ -1,0 +1,7 @@
+"0","  "
+"0","  points(1:length(mean_mid), mean_mid, "
+"0","       xlab = ""Time (s)"", "
+"0","       ylab = ""Temperature Mean"", "
+"0","       main = ""Model u Curve"", "
+"0","       pch = 19,  # Tipo de punto"
+"0","       col = ""skyblue"")"

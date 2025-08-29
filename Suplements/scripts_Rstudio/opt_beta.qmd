@@ -1,0 +1,368 @@
+---
+title: "Finding Beta"
+author: "Pablo"
+format: html
+editor: visual
+---
+
+```{r}
+Nx <- ncol(data) + 4
+v <- matrix(0, nrow = Nt, ncol = Nx)
+beta_opt_2 <- 0.001116968 #0.0003
+beta_opt_1 <- 0.002900934 #0.004
+v[,1] <- 48.8
+v[,Nx] <- 0
+n <- seq(0, L, length.out = Nx)
+v[1,] <- sin((pi * n) / L)
+
+
+alpha <- 0.000113
+dx <- L / (Nx - 1)
+dt <- T / (Nt - 1)
+F0 <- (alpha * dt) / (dx^2)
+
+
+  for(i in 1:(Nt - 1)) {
+    for(j in 2:(Nx - 1)) {
+      if (j <= 4) {
+        v[i+1, j] = v[i,j] + dt * ((F0 / dt) * (v[i,j+1] - 2 * v[i,j] + v[i,j-1]) - beta_opt_1 * v[i,j])
+      } else if (j >= 5) {
+        v[i+1, j] = v[i,j] + dt * ((F0 / dt) * (v[i,j+1] - 2 * v[i,j] + v[i,j-1]) - beta_opt_2 * v[i,j])
+      }
+    }
+  }
+
+```
+
+# Variance Optimization and Brent Method
+
+```{r}
+library(numDeriv)
+min_sq <- function(beta, v, w, dt, Nx, Nt, F0) {
+  beta_opt1 <- beta[1]  
+  beta_opt2 <- beta[2]  
+
+  for(i in 1:(Nt - 1)) {
+    for(j in 2:(Nx - 1)) {
+      if (j <= 4) {
+        v[i+1, j] = v[i,j] + dt * ((F0 / dt) * (v[i,j+1] - 2 * v[i,j] + v[i,j-1]) - beta_opt1 * v[i,j])
+      } else if (j >= 5) {
+        v[i+1, j] = v[i,j] + dt * ((F0 / dt) * (v[i,j+1] - 2 * v[i,j] + v[i,j-1]) - beta_opt2 * v[i,j])
+      }
+    }
+  }
+  region_v <- v[, 5:18]
+  error <- sum((region_v - w)^2)
+
+  return(error)
+}
+
+initial_params <- c(beta_opt1 = 0.002899910, beta_opt2 = 0.001117451)
+
+# Optimización utilizando Nelder-Mead
+results <- optim(
+  par = initial_params,
+  fn = function(beta) min_sq(beta, v = v, w = w, dt = dt, Nx = Nx, Nt = Nt, F0 = F0),
+  method = "Nelder-Mead",  # Usamos el método Nelder-Mead
+  control = list(fnscale = 1, maxit = 5000, reltol = 1e-6)
+)
+
+beta_opt <- results$par
+print(beta_opt)
+
+summary(results)
+```
+
+```{r}
+# Definir el cálculo de errores y significancia para las betas estimadas
+obtener_errores_significancia <- function(results, min_sq, v, w, dt, Nx, Nt, F0) {
+  # 1. Extraer los parámetros óptimos
+  optimal_params <- results$par
+  
+  # 2. Calcular la matriz Hessiana en el punto óptimo
+  hessian_matrix <- hessian(
+    func = function(beta) min_sq(beta, v = v, w = w, dt = dt, Nx = Nx, Nt = Nt, F0 = F0),
+    x = optimal_params
+  )
+  
+  # 3. Invertir la matriz Hessiana para obtener la matriz de covarianza
+  cov_matrix <- solve(hessian_matrix)
+  
+  # 4. Calcular los errores estándar (raíces cuadradas de los elementos diagonales)
+  errors <- sqrt(diag(cov_matrix))
+  
+  # 5. Calcular los valores t (estimación / error estándar)
+  t_values <- optimal_params / errors
+  
+  # 6. Calcular los valores p (usando la distribución normal estándar para obtener la significancia)
+  p_values <- 2 * (1 - pnorm(abs(t_values)))  # Valores p para una prueba bilateral
+  
+  # Crear un data frame con los resultados
+  resultados <- data.frame(
+    Parametro = names(optimal_params),
+    Estimacion = optimal_params,
+    Error_Estandar = errors,
+    Valor_t = t_values,
+    Valor_p = p_values
+  )
+  
+  return(resultados)
+}
+
+# Llamar a la función con los resultados de optimización
+resultados_errores_significancia <- obtener_errores_significancia(
+  results = results, 
+  min_sq = min_sq, 
+  v = v, w = w, dt = dt, Nx = Nx, Nt = Nt, F0 = F0
+)
+
+# Mostrar los resultados
+print(resultados_errores_significancia) 
+```
+
+## Defining my Variance Function to optimize it
+
+## Optimizing my Variance Function
+
+# Defining New Model
+
+## Model Structure
+
+```{}
+```
+
+## Model Representation
+
+```{r}
+png("Heat Map v_2.png", width = 6000, height = 4000, res=600)
+summary(v[,5:18])
+
+image(1:ncol(v[,5:18]), 1:nrow(v[,5:18]), t(v[,5:18]),
+      col = heat.colors(100),
+      xlab = "Sensor",
+      ylab = "time",
+      main = "Heat Map")
+
+v_long <- melt(v[,5:18])
+
+colnames(v_long) <- c("Time", "Sensor", "Temperature")
+
+ggplot(v_long, aes(x = Sensor, y = Time * dt, fill = Temperature)) +
+  geom_raster() +
+  scale_fill_gradient(low = "skyblue", high = "red") +
+  labs(x = "Sensor", y = "Time (s)", title = "") +
+  theme_minimal()+
+  theme(
+    text = element_text(size = 20))
+dev.off()
+```
+
+```{r}
+mean_temp_v <- colMeans(v[,5:18])
+
+plot(1:length(mean_temp_v), mean_temp_v, 
+     xlab = "Sensor", 
+     ylab = "Temperature Mean", 
+     main = "Model v Curve", 
+     pch = 19,  # Tipo de punto
+     col = "blue")
+lines(1:length(mean_temp_v), mean_temp_v, col = "blue")
+```
+
+```{r}
+png("mean_curve_v_vs_w_2.png", width = 6000, height = 4000, res=600)
+y_range <- range(c(mean_temp_w, mean_temp_v))
+
+plot(1:length(mean_temp_v), mean_temp_v, 
+     xlab = "Sensor", 
+     ylab = "Temperature Mean ºC", 
+     main = "", 
+     pch = 20,  # Tipo de punto, 19 es un círculo sólido
+     col = "blue",
+     ylim = y_range)
+lines(1:length(mean_temp_v), mean_temp_v, col = "blue")
+
+points(1:length(mean_temp_w), mean_temp_w, 
+       pch = 20,  # Tipo de punto, 19 es un círculo sólido
+       col = "red")
+lines(1:length(mean_temp_w), mean_temp_w, col = "red")
+
+legend("topright", legend = c("Model", "Data"), col = c("blue", "red"), pch = 19)
+dev.off()
+#########
+y_range <- range(c(mean_temp_w, mean_temp_v))
+
+plot(1:length(mean_temp_v), mean_temp_v, 
+     xlab = "Sensor", 
+     ylab = "Temperature Mean ºC", 
+     main = "Data vs Model v Temperature Mean Curve", 
+     pch = 20,  # Tipo de punto, 19 es un círculo sólido
+     col = "blue",
+     ylim = y_range)
+lines(1:length(mean_temp_v), mean_temp_v, col = "blue")
+
+points(1:length(mean_temp_w), mean_temp_w, 
+       pch = 20,  # Tipo de punto, 19 es un círculo sólido
+       col = "red")
+lines(1:length(mean_temp_w), mean_temp_w, col = "red")
+
+legend("topright", legend = c("Model", "Data"), col = c("blue", "red"), pch = 19)
+```
+
+```{r}
+mean_warm_v <- rowMeans(v[2:Nt,5:8])
+mean_mid_v <- rowMeans(v[2:Nt,10:14])
+mean_cold_v <- rowMeans(v[2:Nt,15:18])
+
+plot(1:length(mean_warm_v), mean_warm_v, 
+       xlab = "Time (s)", 
+       ylab = "Temperature Mean", 
+       main = "Model u Curve", 
+       pch = 19,  # Tipo de punto
+       col = "darkblue")
+  lines(1:length(mean_warm_v), mean_warm_v, col = "darkblue")
+  
+  points(1:length(mean_mid_v), mean_mid_v, 
+       xlab = "Time (s)", 
+       ylab = "Temperature Mean", 
+       main = "Model u Curve", 
+       pch = 19,  # Tipo de punto
+       col = "skyblue")
+  lines(1:length(mean_mid_v), mean_mid_v, col = "skyblue")
+  
+  points(1:length(mean_cold_v), mean_cold_v, 
+       xlab = "Time (s)", 
+       ylab = "Temperature Mean", 
+       main = "Model u Curve", 
+       pch = 19,  # Tipo de punto
+       col = "lightgreen")
+  lines(1:length(mean_cold_v), mean_cold_v, col = "lightgreen")
+  
+legend("topleft", legend = c("Warm Zone_v", "Middle Zone_v","Cold Zone_v"), col = c("darkblue", "skyblue", "lightgreen"), pch=19, cex = 0.8)
+```
+
+```{r}
+png("Dinamic Behabior of the Temperature in Every Zone of the Rod_2.png", width = 6000, height = 4000, res=600)
+# Calcular las medias de cada zona
+mean_warm <- v[,5]
+mean_mid <- v[,10]
+mean_cold <- v[,15]
+
+mean_warm_w <- w[,1]
+mean_mid_w <- w[,6]
+mean_cold_w <- w[,11]
+
+# Definir un rango de y adecuado para que se vea mejor la zona caliente
+y_lim_min <- min(c(mean_warm, mean_mid, mean_cold, mean_warm_w, mean_mid_w, mean_cold_w)) 
+y_lim_max <- max(c(mean_warm, mean_mid, mean_cold, mean_warm_w, mean_mid_w, mean_cold_w)) + 1
+
+# Graficar las curvas con mejor visualización
+plot(time_vector, mean_warm, 
+     xlab = "Time (s)", 
+     ylab = "Temperature ºC", 
+     main = "", 
+     pch = 19,  # Tipo de punto
+     col = "darkblue",
+     ylim = c(y_lim_min, y_lim_max),  # Ajustar el rango en el eje y
+     cex = 0.1,  # Tamaño de los puntos
+     lwd = 1)    # Ancho de línea
+lines(time_vector, mean_warm, col = "darkblue", lwd = 1)
+
+points(time_vector, mean_mid, 
+       pch = 19,  # Tipo de punto
+       col = "skyblue",
+       cex = 0.1)  # Tamaño de los puntos
+lines(time_vector, mean_mid, col = "skyblue", lwd = 1)
+
+points(time_vector, mean_cold, 
+       pch = 19,  # Tipo de punto
+       col = "green",
+       cex = 0.1)  # Tamaño de los puntos
+lines(time_vector, mean_cold, col = "green", lwd = 1)
+
+points(time_vector, mean_warm_w, 
+       pch = 19,  # Tipo de punto
+       col = "darkred",
+       cex = 0.1)  # Tamaño de los puntos
+lines(time_vector, mean_warm_w, col = "darkred", lwd = 1)
+
+points(time_vector, mean_mid_w, 
+       pch = 19,  # Tipo de punto
+       col = "orange",
+       cex = 0.1)  # Tamaño de los puntos
+lines(time_vector, mean_mid_w, col = "orange", lwd = 1)
+
+points(time_vector, mean_cold_w, 
+       pch = 19,  # Tipo de punto
+       col = "yellow",
+       cex = 0.1)  # Tamaño de los puntos
+lines(time_vector, mean_cold_w, col = "yellow", lwd = 1)
+
+# Agregar leyenda con tamaños ajustados
+legend("topleft", legend = c("Warm Zone Model", "Middle Zone Model", "Cold Zone Model", 
+                             "Warm Zone Data", "Middle Zone Data", "Cold Zone Data"), 
+       col = c("darkblue", "skyblue", "green", "darkred", "orange", "yellow"), 
+       pch = 19, cex = 0.8, bty = "y", pt.cex = 0.7)
+dev.off()
+```
+
+```{r}
+g <- v[,5:18]
+
+dim(g)
+dim(w)
+```
+
+```{r}
+
+mse <- mean((g - w)^2)
+rmse <- sqrt(mse)
+r_squared <- 1 - sum((g - w)^2) / sum((g - mean(g))^2)
+error_abs <- abs(g - w)
+error_rel <- abs((g - w) / g)
+
+error_mean <- mean(error_abs)
+error_sd <- sd(error_abs)
+n <- length(error_abs)
+conf_interval <- error_mean + c(-1, 1) * qt(0.975, df=n-1) * error_sd / sqrt(n)
+
+cat("MSE:", mse, "\n")
+cat("RMSE:", rmse, "\n")
+cat("R^2:", r_squared, "\n")
+cat("Mean Error:", error_mean, "\n")
+cat("95% Confidence Interval for Error Mean:", conf_interval, "\n")
+
+
+plot(1:length(error_abs), error_abs, type = "l", col = "red", 
+     xlab = "Time (s)", ylab = "Absolute Error", 
+     main = "Absolute Error between v and u")
+
+# Calcular las diferencias entre v y u
+differences <- g - w
+
+# Desviación estándar de las diferencias
+sd_diff <- sd(differences)
+
+# Número de observaciones
+n <- length(differences)
+
+# Error estándar de las diferencias
+std_error_diff <- sd_diff / sqrt(n)
+
+# Resultado
+cat("Estandard Error:", std_error_diff, "\n")
+
+# Calcular la media de las diferencias (esto podría ser la curva ajustada, por ejemplo)
+mean_diff <- rowMeans(differences)
+
+# Graficar la curva con las bandas de error estándar
+plot(1:length(mean_diff), mean_diff, type = "l", col = "blue", 
+     xlab = "Time (s)", ylab = "Temperature Difference", 
+     main = "Temperature Difference with Error Bands")
+lines(1:length(mean_diff), mean_diff, col = "blue")
+
+# Añadir bandas de error estándar (sombreado alrededor de la curva)
+polygon(c(1:length(mean_diff), rev(1:length(mean_diff))),
+        c(mean_diff + std_error_diff, rev(mean_diff - std_error_diff)),
+        col = rgb(0, 0, 1, 0.2), border = NA)  # Banda de error estándar en azul claro
+```

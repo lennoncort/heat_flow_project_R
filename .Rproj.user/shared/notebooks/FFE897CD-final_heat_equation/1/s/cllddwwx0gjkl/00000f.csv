@@ -1,0 +1,8 @@
+"0","mean_temp <- colMeans(u[,4:17])"
+"0",""
+"0","plot(1:length(mean_temp), mean_temp, "
+"0","     xlab = ""Sensor"", "
+"0","     ylab = ""Temperature Mean"", "
+"0","     main = ""Model u Curve"", "
+"0","     pch = 19,  # Tipo de punto"
+"0","     col = ""blue"")"

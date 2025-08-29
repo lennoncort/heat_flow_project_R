@@ -1,0 +1,4 @@
+"0","  "
+"0","  points(time_vector, mean_cold_w, "
+"0","       pch = 19,  # Tipo de punto"
+"0","       col = ""yellow"")"

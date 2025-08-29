@@ -1,0 +1,2 @@
+"0","  "
+"0","legend(""topleft"", legend = c(""Warm Zone Model"", ""Middle Zone Model"",""Cold Zone Model"",""Warm Zone Data"", ""Middle Zone Data"",""Cold Zone Data""), col = c(""darkblue"", ""skyblue"", ""lightgreen"",""darkred"", ""orange"", ""yellow""), pch=19, cex = 0.8)"

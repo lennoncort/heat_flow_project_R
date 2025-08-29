@@ -1,0 +1,85 @@
+---
+title: "Comparing Models"
+author: "Pablo"
+format: html
+editor: visual
+---
+
+```{r}
+summary(u)
+u <- u[,5:18]
+Nx <- Nx - 8
+
+variance <- function(beta, u, w, alpha, dx, dt, Nx, Nt){
+  for(i in 2:(Nt - 1)) {
+    for(j in 1:(Nx -1)) {
+      u[i,j+1] = u[i,j] + dt * ((alpha / dx^2) * (u[i+1,j] - 2 * u[i,j] + u[i-1,j]) - beta * u[i,j])
+    }
+  }
+  
+  return(mean((u - w)^2))
+}
+
+results <- optim(par = 0, fn = variance, u=u, w=w, alpha=alpha, dx=dx, dt=dt, Nx=Nx - 8, Nt=Nt, method = "Brent", lower = -1, upper = 1)
+
+beta_opt <- results$par
+```
+
+# Comparative Model vs Data
+
+## Heat Map
+
+```{r}
+heatmap1 <- ggplot(u_long, aes(x = Sensor, y = Time * dt, fill = Temperature)) +
+              geom_raster() +
+              scale_fill_gradient(low = "skyblue", high = "red") +
+              labs(x = "Sensor", y = "Time (s)", title = "Heat Map Model u") +
+              theme_minimal()
+
+heatmap2 <- ggplot(w_long, aes(x = Sensor, y = Time * dt, fill = Temperature)) +
+              geom_raster() +
+              scale_fill_gradient(low = "skyblue", high = "red") +
+              labs(x = "Sensor", y = "Time (s)", title = "Heat Map Data") +
+              theme_minimal()
+
+heatmap3 <- ggplot(v_long, aes(x = Sensor, y = Time * dt, fill = Temperature)) +
+              geom_raster() +
+              scale_fill_gradient(low = "skyblue", high = "red") +
+              labs(x = "Sensor", y = "Time (s)", title = "Heat Map Model v") +
+              theme_minimal()
+
+grid.arrange(heatmap1, heatmap2, heatmap3, ncol = 1, nrow = 3)
+
+png("heat_map.png", width = 800, height = 1000)
+grid.arrange(heatmap1, heatmap2, heatmap3, ncol = 1, nrow = 3)
+dev.off()
+```
+
+## Mean Curves
+
+```{r}
+plot(1:length(mean_temp), mean_temp,  
+     xlab = "Sensor", 
+     ylab = "Temperature Mean ºC", 
+     main = "Data vs Model u Curve", 
+     pch = 20,  
+     col = "blue")
+lines(1:length(mean_temp), mean_temp, col = "blue")
+
+points(1:length(mean_temp_w), mean_temp_w, 
+       pch = 20,  
+       col = "red")
+lines(1:length(mean_temp_w), mean_temp_w, col = "red")
+
+points(1:length(mean_temp_v), mean_temp_v, 
+       pch = 20,  
+       col = "orange")
+lines(1:length(mean_temp_v), mean_temp_v, col = "orange")
+
+#points(1:length(mean_temp_g), mean_temp_g, 
+ #      pch = 20,  
+  #     col = "green")
+#lines(1:length(mean_temp_g), mean_temp_g, col = "green")
+
+legend("topright", legend = c("Model u", "Data", "Model v"), col = c("blue", "red", "orange"), pch = 19)
+```

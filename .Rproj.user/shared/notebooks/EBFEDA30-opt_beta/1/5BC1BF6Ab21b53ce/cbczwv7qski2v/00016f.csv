@@ -1,0 +1,1 @@
+"0","lines(1:length(mean_temp_v), mean_temp_v, col = ""blue"")"

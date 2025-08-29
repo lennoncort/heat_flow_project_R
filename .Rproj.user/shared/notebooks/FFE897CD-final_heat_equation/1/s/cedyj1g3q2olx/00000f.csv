@@ -1,0 +1,5 @@
+"0","image(1:ncol(data), 1:nrow(data), t(data),"
+"0","      col = heat.colors(100),"
+"0","      xlab = ""Sensor"","
+"0","      ylab = ""time"","
+"0","      main = ""Heat Map"")"

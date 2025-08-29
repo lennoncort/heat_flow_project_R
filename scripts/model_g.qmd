@@ -1,0 +1,86 @@
+---
+title: "Model g"
+author: "Pablo"
+format: html
+editor: visual
+---
+
+# Model with Losses \$u\_{t} \~ \\alpha\^{2}\*u\_{xx} - \\beta\*u\$
+
+## Initial Parameters
+
+```{r}
+L <- 0.84
+T <- 2 * nrow(data)
+Nx <- ncol(data)
+Nt <- nrow(data)
+
+dx <- L / (Nx - 1)
+dt <- T / (Nt - 1)
+
+alpha <- 0.00012
+F0 <- (alpha * dt) / (dx^2)
+beta <- beta_opt
+```
+
+## Define the Matrix
+
+```{r}
+g <- matrix(0, nrow = Nt, ncol = Nx)
+```
+
+## Boundary Conditions
+
+```{r}
+g[,1] <- 14.66* exp(-beta * dt)
+g[,Nx] <- 1.847 * exp(-beta * dt)
+n <- seq(0, L, length.out = Nx)
+g[1,] <- sin((pi * n) / L) * exp(-beta * dt)
+```
+
+## Finite Differences Method
+
+```{r}
+for (i in 1:(Nt - 1)){
+  for (j in  2:(Nx - 1)){
+    g[i+1,j] = (1 - 2*F0) * g[i,j] + F0 * (g[i,j+1] + g[i,j-1])  
+  }
+}
+```
+
+## Heat Map
+
+```{r}
+summary(g)
+
+image(1:ncol(g), 1:nrow(g), t(g),
+      col = heat.colors(100),
+      xlab = "Sensor",
+      ylab = "time",
+      main = "Heat Map")
+
+g_long <- melt(g)
+
+colnames(g_long) <- c("Time", "Sensor", "Temperature")
+
+ggplot(g_long, aes(x = Sensor, y = Time * dt, fill = Temperature)) +
+  geom_raster() +
+  scale_fill_gradient(low = "skyblue", high = "red") +
+  labs(x = "Sensor", y = "Time (s)", title = "Heat Map") +
+  theme_minimal()
+```
+
+## Mean Curve
+
+```{r}
+mean_temp_g <- colMeans(g)
+
+plot(1:length(mean_temp_g), mean_temp_g, 
+     xlab = "Sensor", 
+     ylab = "Temperature Mean", 
+     main = "Model u Curve", 
+     pch = 19,  # Tipo de punto
+     col = "green")
+lines(1:length(mean_temp_g), mean_temp_g, col = "green")
+
+```

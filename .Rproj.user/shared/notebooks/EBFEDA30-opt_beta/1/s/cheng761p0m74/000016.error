@@ -1,0 +1,1 @@
+{"frames":[{"func":"obtener_errores_significancia(results = results, min_sq = min_sq, \n    v = v, w = w, dt = dt, Nx = Nx, Nt = Nt, F0 = F0)","file":"","line_number":0,"end_line_number":0,"character_number":0,"end_character_number":0}],"message":"Error: objeto 'results' no encontrado\n"}

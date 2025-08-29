@@ -1,0 +1,7 @@
+"0","T <- 2 * nrow(data)"
+"0","Nx <- ncol(data) + 8"
+"0","Nt <- nrow(data)"
+"0","L <- 0.86 * Nx / ncol(data)"
+"0",""
+"0","dx <- L / (Nx - 1)"
+"0","dt <- T / (Nt - 1)"

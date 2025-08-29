@@ -1,0 +1,5 @@
+"0",""
+"0","# Añadir bandas de error estándar (sombreado alrededor de la curva)"
+"0","polygon(c(1:length(mean_diff), rev(1:length(mean_diff))),"
+"0","        c(mean_diff + std_error_diff, rev(mean_diff - std_error_diff)),"
+"0","        col = rgb(0, 0, 1, 0.2), border = NA)  # Banda de error estándar en azul claro"

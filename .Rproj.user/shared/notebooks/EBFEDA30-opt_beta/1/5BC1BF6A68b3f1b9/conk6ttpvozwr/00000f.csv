@@ -1,0 +1,5 @@
+"0","write.table(u, file = ""matrix_u.txt"", sep = ""\t"", row.names = FALSE, col.names = TRUE)"
+"0",""
+"0","write.table(w, file = ""matrix_w.txt"", sep = ""\t"", row.names = FALSE, col.names = TRUE)"
+"0",""
+"0","write.table(v, file = ""matrix_v.txt"", sep = ""\t"", row.names = FALSE, col.names = TRUE)"

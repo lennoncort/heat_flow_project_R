@@ -1,0 +1,1 @@
+{"frames":[{"func":"plot(1:length(mean_temp), mean_temp, xlab = \"Sensor\", ylab = \"Temperature Mean ºC\", \n    main = \"Data vs Model u Curve\", pch = 20, col = \"blue\")","file":"","line_number":0,"end_line_number":0,"character_number":0,"end_character_number":0}],"message":"Error: objeto 'mean_temp' no encontrado\n"}

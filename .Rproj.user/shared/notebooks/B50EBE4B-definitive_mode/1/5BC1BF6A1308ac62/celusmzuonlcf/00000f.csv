@@ -1,0 +1,2 @@
+"0","data <- read.table(""C:/Users/lenno/Desktop/Physics 24-25/Fall/PHYS 415. Advanced Laboratory/Heat_flow_proyect/data/arduino_data2.txt"", header=FALSE, sep="" "")"
+"0","data <- data[,rev(seq_len(ncol(data)))]"

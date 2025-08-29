@@ -1,0 +1,1 @@
+"0","  lines(1:length(mean_cold_w), mean_cold_w, col = ""yellow"")"

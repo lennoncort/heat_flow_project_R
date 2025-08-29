@@ -1,0 +1,6 @@
+"0","plot(1:length(mean_temp), mean_temp, "
+"0","     xlab = ""Sensor"", "
+"0","     ylab = ""Temperature Mean ºC"", "
+"0","     main = ""Data vs Model u Curve"", "
+"0","     pch = 20,  # Tipo de punto, 19 es un círculo sólido"
+"0","     col = ""blue"")"

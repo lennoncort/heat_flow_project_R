@@ -1,0 +1,3 @@
+"0","results <- optim(par = 0, fn = variance, u=u, w=w, alpha=alpha, dx=dx, dt=dt, Nx=Nx, Nt=Nt, method = ""Brent"", lower = -1, upper = 1)"
+"0",""
+"0","beta_opt <- results$par"

@@ -1,0 +1,4 @@
+"0",""
+"0","points(1:length(mean_temp_w), mean_temp_w, "
+"0","       pch = 20,  "
+"0","       col = ""red"")"

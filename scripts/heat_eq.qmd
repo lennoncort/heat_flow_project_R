@@ -1,0 +1,190 @@
+---
+title: "Modeling"
+author: "Pablo Herrador"
+format: html
+editor: visual
+---
+
+## Libraries and Load Data
+
+```{r}
+library(tidyverse)
+library(here)
+library(tibble)
+library(ggplot2); 
+library(dplyr); 
+library(knitr); 
+library(ggdist);
+library(scales); 
+library(gridExtra); 
+library(sjPlot); 
+library(gtsummary);
+library(ggpubr);
+library(animation);
+library(reshape2);
+
+data <- read.table("C:/Users/lenno/Desktop/Physics 24-25/Fall/PHYS 415. Advanced Laboratory/Heat_flow_proyect/data/arduino_data2.txt", header=FALSE, sep=" ")
+data <- data[,rev(seq_len(ncol(data)))]
+
+#colnames(data) <- c("x1","x2","x3","x4","x5","x6","x7","x8","x9","x10","x11","x12","x13","x14")
+```
+
+# Simple Model \$u\_{t} \~ \\alpha\^{2}\*u\_{xx}\$
+
+## Initial Parameters
+
+```{r}
+L <- 0.84
+T <- 2 * nrow(data)
+Nx <- ncol(data)
+Nt <- nrow(data)
+
+dx <- L / (Nx - 1)
+dt <- T / (Nt - 1)
+
+alpha <- 0.00012
+F0 <- (alpha * dt) / (dx^2)
+```
+
+## Define the Matrix
+
+```{r}
+u <- matrix(0, nrow = Nt, ncol = Nx)
+```
+
+## Boundary Conditions
+
+```{r}
+u[,1] <- 13.85
+u[,Nx] <- -0.2527
+n <- seq(0, L, length.out = Nx)
+u[1,] <- sin((pi * n) / L)
+```
+
+## Finite Differences Method
+
+```{r}
+for (i in 1:(Nt - 1)){
+  for (j in  2:(Nx - 1)){
+    u[i+1,j] = (1 - 2*F0) * u[i,j] + F0 * (u[i,j+1] + u[i,j-1]) 
+  }
+}
+```
+
+## Heat Map
+
+```{r}
+summary(u)
+
+image(1:ncol(u), 1:nrow(u), t(u),
+      col = heat.colors(100),
+      xlab = "Sensor",
+      ylab = "time",
+      main = "Heat Map")
+
+u_long <- melt(u)
+
+colnames(u_long) <- c("Time", "Sensor", "Temperature")
+
+ggplot(u_long, aes(x = Sensor, y = Time * dt, fill = Temperature)) +
+  geom_raster() +
+  scale_fill_gradient(low = "skyblue", high = "red") +
+  labs(x = "Sensor", y = "Time (s)", title = "Heat Map") +
+  theme_minimal()
+```
+
+## Mean Curve
+
+```{r}
+mean_temp <- colMeans(u)
+
+plot(1:length(mean_temp), mean_temp, 
+     xlab = "Sensor", 
+     ylab = "Temperature Mean", 
+     main = "Model u Curve", 
+     pch = 19,  # Tipo de punto
+     col = "blue")
+lines(1:length(mean_temp), mean_temp, col = "blue")
+
+```
+
+# Modeling de Data
+
+## Heat Map
+
+```{r}
+image(1:ncol(data), 1:nrow(data), t(data),
+      col = heat.colors(100),
+      xlab = "Sensor",
+      ylab = "time",
+      main = "Heat Map")
+
+w <- as.matrix(data)
+w <- w - 22
+summary(w)
+
+w_long <- melt(w)
+
+colnames(w_long) <- c("Time", "Sensor", "Temperature")
+w_long$Sensor <- as.numeric(w_long$Sensor)
+
+ggplot(w_long, aes(x = Sensor, y = Time * dt, fill = Temperature)) +
+  geom_raster() +
+  scale_fill_gradient(low = "skyblue", high = "red") +
+  labs(x = "Sensor", y = "Time (s)", title = "Heat Map") +
+  theme_minimal()
+```
+
+## Mean Curve
+
+```{r}
+mean_temp_w <- colMeans(w)
+
+plot(1:length(mean_temp_w), mean_temp_w, 
+     xlab = "Sensor", 
+     ylab = "Temperature Mean", 
+     main = "Data Curve", 
+     pch = 19,  # Tipo de punto, 19 es un círculo sólido
+     col = "red")
+lines(1:length(mean_temp_w), mean_temp_w, col = "red")
+```
+
+# Comparative Model vs Data
+
+## Heat Map
+
+```{r}
+
+heatmap1 <- ggplot(u_long, aes(x = Sensor, y = Time * dt, fill = Temperature)) +
+              geom_raster() +
+              scale_fill_gradient(low = "skyblue", high = "red") +
+              labs(x = "Sensor", y = "Time (s)", title = "Heat Map Model") +
+              theme_minimal()
+
+heatmap2 <- ggplot(w_long, aes(x = Sensor, y = Time * dt, fill = Temperature)) +
+              geom_raster() +
+              scale_fill_gradient(low = "skyblue", high = "red") +
+              labs(x = "Sensor", y = "Time (s)", title = "Heat Map Data") +
+              theme_minimal()
+
+grid.arrange(heatmap1, heatmap2, ncol = 1, nrow = 2)
+```
+
+## Mean Curves
+
+```{r}
+plot(1:length(mean_temp), mean_temp, 
+     xlab = "Sensor", 
+     ylab = "Temperature Mean ºC", 
+     main = "Data vs Model u Curve", 
+     pch = 20,  # Tipo de punto, 19 es un círculo sólido
+     col = "blue")
+lines(1:length(mean_temp), mean_temp, col = "blue")
+
+points(1:length(mean_temp_w), mean_temp_w, 
+       pch = 20,  # Tipo de punto, 19 es un círculo sólido
+       col = "red")
+lines(1:length(mean_temp_w), mean_temp_w, col = "red")
+
+legend("topright", legend = c("Model", "Data"), col = c("blue", "red"), pch = 19)
+```
